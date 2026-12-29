@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Replace the name, scenario ID, map number and targets for your campaign.
+     Leave this example outside Plugins until you have edited it. -->
+<plugin name="Waystation goals" version="1.0" minimum_version="20260930"
+        description="Local challenges for the Waystation scenario. Requires Marathon Achievements.">
+  <scenario id="Waystation 1.0"/>
+  <challenge map="123456789" id="relay" event="terminal" level="0"
+             label="Read the relay on deck one"/>
+  <challenge map="123456789" id="watch" event="kills" target="8"
+             label="Defeat eight enemies on one deck"/>
+  <challenge map="123456789" id="lift" event="air" target="2"
+             label="Spend two seconds airborne"/>
+  <challenge map="123456789" id="dock" event="enter" level="1"
+             label="Reach the docks"/>
+  <challenge map="123456789" id="medical" event="clean" level="1"
+             label="Finish the docks without taking damage"/>
+  <challenge map="123456789" id="evac" event="complete" level="2"
+             label="Complete the evacuation"/>
+</plugin>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin name="Marathon Achievements" version="2.0" minimum_version="20260930"
+        campaign_goals="trilogy-2"
+        description="Track Marathon, Durandal and Infinity achievements alongside solo mods. Custom scenarios have local challenges. Ctrl + F8 shows goals during play. Requires the Marathon Achievements engine.">
+  <!-- Data only. This plug-in deliberately leaves solo_lua and hud_lua free.
+       Custom campaigns may supply a set for their own map checksum. -->
+  <challenge id="message" event="terminal" label="Read a terminal"/>
+  <challenge id="first_exit" event="complete" label="Complete a level"/>
+  <challenge id="airborne" event="air" target="3" label="Stay airborne for three seconds"/>
+  <challenge id="counterattack" event="kills" target="10" label="Defeat 10 enemies in one level"/>
+  <challenge id="untouched" event="clean" label="Finish a level without taking damage"/>
+</plugin>
