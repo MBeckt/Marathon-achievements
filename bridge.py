@@ -1,5 +1,14 @@
 """Apply the trilogy rule/state bridge to a dedicated Aleph One build."""
 def connect(here,edit,include,source):
+    wad='Files/game_wad.cpp'
+    edit(wad,'#include "cseries.h"','#include "cseries.h"\n#include "ba_campaign.hpp"')
+    edit(wad,'\tgame_is_networked= network;', '\tgame_is_networked= network;\n\tba::save_parent={};')
+    edit(wad,'\t\tif(found_map)\n\t\t\tset_map_file(map_parent, false);',
+         '\t\tba::save_parent.restore(parent_checksum,found_map);\n'
+         '\t\tif(found_map)\n\t\t\tset_map_file(map_parent, false);')
+    edit(wad,'header.parent_checksum= read_wad_file_checksum(MapFileSpec);',
+         'header.parent_checksum= game_is_networked ? read_wad_file_checksum(MapFileSpec) :\n'
+         '                            ba::save_parent.for_save(read_wad_file_checksum(MapFileSpec));')
     ach='Misc/achievements.cpp'
     lua='Lua/lua_script.cpp'
     # The upstream game is already built with the child transport in Release.
@@ -43,7 +52,7 @@ def connect(here,edit,include,source):
     edit(lua,'\tauto lua = Achievements::instance()->get_lua();','''#ifndef HAVE_STEAM
     extern bool game_is_being_replayed();
     const bool solo=get_game_controller()==_single_player && !game_is_networked && !game_is_being_replayed();
-    const bool allowed=solo && !states.count(_lua_netscript) && ba::has_plugin();
+    const bool allowed=solo && !ba::save_parent.missing && !states.count(_lua_netscript) && ba::has_plugin();
     const bool classic=allowed && !states.count(_embedded_lua_script) && ba::genuine_map();
     const bool physics=classic && ba::edition->physics_ok(get_physics_file_checksum());
     ba::activate(solo,allowed,classic && physics);
@@ -113,6 +122,7 @@ def transport(edit):
         edit(child,sig+'    uint8 buf[256];',sig+'    uint8 buf[256]={};')
 
 def patch_history(here,edit,source):
+    import re
     # Keep every stock event predicate. Only replace the common restore prologue,
     # attach the observation guard and handle missing projectiles safely.
     def template(name):
@@ -127,6 +137,11 @@ def patch_history(here,edit,source):
         init=old.index('function Triggers.init(restored)')
         after=old.index('   end\n',old.index('   if Game.difficulty.index <'))+len('   end\n')
         history=template('history.lua').replace('@GAME@',str(game)).replace('@MAP_OK@',checks)
+        title=('marathon','durandal','infinity')[game-1]
+        group=template('catalog.hpp').split(f'Goal {title}[]={{',1)[1].split('};',1)[0]
+        events=re.findall(r'\{"(ACH_[A-Z0-9_]+)"[^\n]*Need::event\}',group)
+        if len(events)!=5: raise ValueError(f'{title} requires a reviewed list of independent events')
+        history=history.replace('@IMMEDIATE@',','.join(k+'=true' for k in events))
         head=history+'\n\n'+old[init:old.index('   if Game.ticks == 0',init)]
         edit(rules,old[start:after],head+'   if not boot(restored) then Triggers={} return end\n')
         edit(rules,')LUA"',template('observe.lua')+'\n)LUA"')
@@ -143,5 +158,6 @@ def patch_history(here,edit,source):
                 edit(rules,head,head+'\n   if not new_entry() then return end')
             edit(rules,'      Level._surfs_up_over = true','      Level._surfs_up_over = true\n      ba_campaign(nil)',2)
         if game==3:
+            edit(rules,'function es2_idle()', 'function es2_idle()\n   if not new_entry() then return end')
             edit(rules,'   Players[0]._accivi_over = true','   Players[0]._accivi_over = true\n   ba_campaign(nil)')
             edit(rules,'and projectile.type == "missile"', 'and projectile and projectile.type == "missile"')

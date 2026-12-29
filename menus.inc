@@ -10,13 +10,16 @@ namespace {
 std::vector<ba::Challenge> active_challenges;
 std::set<std::string> completed;
 bool write_failed=false;
-FileSpecifier goals_file()
+FileSpecifier goals_file(bool legacy=false)
 {
     FileSpecifier file;
     file.SetToPreferencesDir();
     std::string name=getcstr(temporary,strFILENAMES,filenamePREFERENCES);
     if (shell_options.editor) name+=" Editor";
-    file+=name+" - Campaign Goals.xml";
+    // Total conversions often keep their parent game's preferences name.
+    // They may share the scenario ledger, never overwrite a stock board.
+    const bool separate=!legacy && ba::edition->id==ba::GameId::other;
+    file+=name+(separate?" - Scenario Goals.xml":" - Campaign Goals.xml");
     return file;
 }
 std::string award_key(const ba::Challenge& c)
@@ -62,6 +65,7 @@ bool ba::has_plugin()
 void ba::read_tracking()
 {
     auto file=goals_file();
+    if (!file.Exists() && edition->id==GameId::other) file=goals_file(true);
     if (!file.Exists()) return;
     try {
         auto doc=InfoTree::load_xml(file);
@@ -72,7 +76,7 @@ void ba::read_tracking()
         if (version==2) {
             std::string id;
             if (!root.read_attr("game",id) || id!=edition->app) return;
-        } else if (version!=1 || (edition->id!=GameId::marathon && edition->id!=GameId::other)) return;
+        } else if (version!=1 || edition->id!=GameId::marathon) return;
         root.read_attr("steam",steam);
         root.read_attr("medals",prefs.medals);
         root.read_attr("challenges",prefs.challenges);

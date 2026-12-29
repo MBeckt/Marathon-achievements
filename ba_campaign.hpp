@@ -7,6 +7,16 @@
 #include <string>
 
 namespace ba {
+// Aleph One may recover an orphaned save by selecting the default map.
+// Keep the original parent on re-save. Restoring or reverting a verified
+// checkpoint or starting a new game clears this quarantine.
+struct SaveParent {
+    bool missing=false;
+    uint32_t original=0;
+    void restore(uint32_t parent,bool found) { missing=!found; original=parent; }
+    uint32_t for_save(uint32_t active) const { return missing ? original : active; }
+};
+inline SaveParent save_parent;
 enum class Run { none, waiting, active, other_map, physics, scripts, console, stopped, events };
 struct Campaign {
     Run run=Run::none;

@@ -24,6 +24,8 @@ The inner plug-in ZIP stays zipped in `Plugins`. It runs with the included Aleph
 
 Enable tracking **before loading** to use the history inside the save. You can also join mid-level to track new events. Campaign endings need the recorded starting level. Total Carnage needs the recorded minimum difficulty. Infinity’s Vidmaster route also recognises the dedicated challenge start. Challenges that need a whole level may require re-entering it.
 
+Loading a save inside a secret or during a teleport doesn't count as finding it. Leave and enter again with tracking on. If Aleph One warns that the save’s original map is missing, restore that map and reopen the save before pursuing campaign goals. Saving again or reverting keeps the original map requirement.
+
 ![A campaign board with independent PC and Steam columns](docs/Board.png)
 
 **+** means earned, **–** missing, **x** restricted on this run and **?** unknown. Steam and local medals start off. Only a new qualifying event from the original campaign rules can report to Steam. Medals on your PC never transfer. See [the test report](Verification.md) for coverage and limitations.
@@ -31,6 +33,8 @@ Enable tracking **before loading** to use the history inside the save. You can a
 ## Custom campaigns
 
 Choose **Scenario folder** in the launcher to play a total conversion with local challenges. Five built-in challenges work out of the box. Authors can [write a small XML goal pack](Creator%20guide.md) without replacing their solo script or HUD. No Steam goal is assigned to a custom map.
+
+The name of each game’s preference file is followed by ` - Campaign Goals.xml` for its campaign. Custom scenarios use ` - Scenario Goals.xml`. A conversion that reuses the base game’s preference name still keeps its medals separate.
 
 ## What's in the box?
 

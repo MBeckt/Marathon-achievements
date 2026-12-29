@@ -3,10 +3,15 @@
 -- init and event functions. The compiler supplies GAME and MAP_OK.
 local GAME = @GAME@
 local last_window, active_before
+local observation, events_only=0,false
+local immediate={@IMMEDIATE@}
 -- A restored player may already be standing in a secret. Wait for an
 -- actual new entry. Reading the save alone must never earn the discovery.
 local block_region=false
 local function in_secret()
+   if GAME==3 and Level.index==10 then
+      return Players[0].teleporting and Players[0].polygon.index==63
+   end
    if GAME~=2 then return false end
    local p=Players[0]
    local index=p.monster.polygon.index
@@ -26,6 +31,9 @@ local function current_challenge()
 end
 
 local function lose_history()
+   -- A start-dependent callback may already be installed on the loaded
+   -- level. Changing its counters alone cannot disarm every such callback.
+   events_only=true
    Game._initial_level, Game._partial, Game._ma_deck = -1, Level.index, nil
    local p=Players[0]
    if GAME==1 and Level.index==13 then p._took_grenade_damage=true end
@@ -42,10 +50,11 @@ end
 
 local function observe()
    local steam,pc,window=ba_campaign()
-   local active=steam or pc
-   if window~=last_window then
+   local active=not not (steam or pc)
+   if window~=last_window or active~=active_before then
+      observation=observation+1
       if GAME==1 then local_player._ticks_flying=0 end
-      if last_window and steam and in_secret() then block_region=true end
+      if last_window~=nil and active then block_region=in_secret() end
       -- Discard partial, cumulative events if observation was interrupted.
       -- PC medals keep independent evidence for a continuous PC run.
       if last_window and (not pc or not active_before) then
@@ -64,7 +73,7 @@ local function observe()
 end
 
 function got_achievement(key)
-   if observe() then set_achievement(key) end
+   if observe() and (not events_only or immediate[key]) then set_achievement(key) end
 end
 
 local function boot(restored)

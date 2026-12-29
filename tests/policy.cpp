@@ -7,6 +7,18 @@ using namespace ba;
 int main() {
     unsigned checks=0;
     auto check=[&](bool pass) { ++checks; assert(pass); };
+    ba::SaveParent parent;
+    check(!parent.missing && parent.for_save(969)==969);
+    parent.restore(828123,false);
+    check(parent.missing && parent.for_save(969)==828123);
+    parent.restore(parent.for_save(969),false);
+    check(parent.missing && parent.for_save(969)==828123);
+    parent.restore(969,true);
+    check(!parent.missing && parent.for_save(969)==969);
+    parent.restore(0,false);
+    check(parent.missing && parent.for_save(969)==0);
+    parent={};
+    check(!parent.missing && parent.for_save(969)==969);
     check(identify("Custom").count==0 && !correct_context(other,"",""));
     check(!other.accepts(0) && !other.physics_ok(0));
     for (const auto& spec:games) {

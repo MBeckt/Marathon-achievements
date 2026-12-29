@@ -33,6 +33,9 @@ Old saves work. Turn tracking on before loading to use any recorded history.
 Without a record of the start, you can still earn new individual events.
 A full campaign, a maintained difficulty or a clean level needs evidence
 from that run. Nothing is granted just for loading or copying a file.
+If you loaded inside a secret, leave it and enter again with tracking on.
+If a save warns about a missing map, restore its original map and load it
+again before trying for campaign goals. Making another save won't fix it.
 
 Use each game's original map and stock physics. Solo and HUD plug-ins can
 stay active. Replays, network play and console commands cannot earn awards.

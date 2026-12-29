@@ -6,13 +6,15 @@ Built for Windows x64 from the [Aleph One release-20260930 source](https://githu
 
 | Check | Result |
 | --- | --- |
-| [Campaign rules](tests/rules.lua) | All 37 event keys exercised across 86 cases using the engine's own Lua interpreter. Includes old saves, missing start or difficulty, nonqualifying events, interrupted tracking, challenge starts, cumulative counters, duplicate keys and replay rejection. |
-| [Campaign policy](tests/policy.cpp) | 2,473 assertions across the three game identities, map variants, physics, solo state, opt-in, status and duplicate-event handling. |
+| [Campaign rules](tests/rules.lua) | All 37 event keys exercised across 103 cases using the engine's own Lua interpreter. Includes old saves, missing start or difficulty, nonqualifying events, interrupted tracking, challenge starts, cumulative counters, duplicate keys and replay rejection. |
+| [Campaign policy](tests/policy.cpp) | 2,479 assertions across the three game identities, map variants, physics, solo state, opt-in, status and duplicate-event handling. |
 | [Local challenges](tests/scenario_test.lua) | 25 cases covering level changes, missing counters, damage, continuous airtime and interrupted observation. |
 | [Launcher](tests/launcher.cs) | 40 checks including the first game's installed launcher, all three sibling file layouts, argument quoting, missing context, mismatched IDs, ambiguous directories and cleanup. The sequel layout tests use empty filename fixtures. |
 | Actual engine | Loaded each original scenario with a separate test solo script and HUD. Both remained active. Neither exposed a Steam goal setter. Checked all three goal boards at 1280×720 and 640×480. |
 | Durandal and Infinity | Offline level transfers using the upstream version-matched scenarios. A test script visited the secret in We're Everywhere and obtained the shotgun and SMG in Poor Yorick. Each updated only its own local medal record. |
 | Original Marathon | A private copy of an older Couch Fishing save loaded through the installed launcher. A test build with Steam writes removed saw a new seven-second flight qualify. Start-dependent goals remained restricted. |
+| Missing parent map | A disposable Arrival save earned the local flight medal. Changing only its parent map reference to a missing scenario blocked that medal. A second save retained the missing reference and stayed blocked through a death and Revert. |
+| Shared preference name | A custom scenario sharing the first game’s preference name earned a local flight challenge without changing the campaign’s medal file. |
 
 ## Portable ZIP
 

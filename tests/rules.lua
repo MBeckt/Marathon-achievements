@@ -8,7 +8,7 @@ local function test(g,l,opt,expected,play)
     local game=catalog[g]
     local got={}
     local poly={index=opt.inside or 0,z=0}
-    local p={local_=true,life=100,z=0,x=0,polygon=poly,monster={polygon=poly},items={["fusion pistol"]=1},
+    local p={local_=true,teleporting=opt.teleporting,life=100,z=0,x=0,polygon=poly,monster={polygon=poly},items={["fusion pistol"]=1},
         _took_grenade_damage=opt.injured,_fusion_pistols=opt.carry,_accivi_over=opt.lost}
     local sim={steam=not opt.disabled,pc=opt.pc,window=0}
     local platforms=setmetatable({[1]={active=false,ceiling_height=1,minimum_ceiling_height=1,tag={index=2},has_been_activated=true}},
@@ -159,6 +159,57 @@ test(3,32,{origin=30,low=true,complete=true},'')
 test(3,32,{origin=30,easy=true,complete=true},'')
 test(3,32,{origin=31,complete=true},'')
 test(3,32,{origin=30,complete=true,missing=true},'')
+-- Local-only play, interruptions and a subsequent Steam opt-in.
+local local_only={pc=true,disabled=true}
+local function gap(t,p,s)
+    s.pc=false t.postidle()
+    s.pc=true t.postidle()
+end
+test(1,4,local_only,"",function(t,p,s)
+    p.z=1 for i=1,200 do t.idle() end
+    s.pc=false p.z=0 for i=1,60 do t.idle() end
+    s.pc=true p.z=1 for i=1,209 do t.idle() end
+end)
+test(1,4,local_only,"FLY",function(t,p,s)
+    gap(t,p,s) p.z=1 for i=1,210 do t.idle() end
+end)
+test(1,1,local_only,"",function(t,p,s) gap(t,p,s) rifle(t,p) end)
+test(1,2,local_only,"INFAMOUS,INFAMOUS",function(t,p,s)
+    p.polygon.index=204 terminal(t,p) terminal(t,p) join(t,p,s) terminal(t,p)
+end)
+test(2,4,local_only,"SPHT_TALK",function(t,p,s) terminal(t,p) join(t,p,s) end)
+test(2,4,local_only,"SPHT_TALK,SPHT_TALK",function(t,p,s)
+    terminal(t,p) terminal(t,p) join(t,p,s) terminal(t,p)
+end)
+test(2,5,{disabled=true},"",function(t,p,s)
+    travel(256)(t,p) s.pc=true t.postidle() t.idle()
+end)
+test(2,5,{disabled=true},"EVERYWHERE",function(t,p,s)
+    travel(256)(t,p) s.pc=true t.postidle() t.idle() travel(0)(t,p) travel(256)(t,p)
+end)
+test(2,5,local_only,"EVERYWHERE,EVERYWHERE",function(t,p,s)
+    travel(256)(t,p) join(t,p,s) t.idle() travel(0)(t,p) travel(256)(t,p)
+end)
+test(2,13,local_only,"",function(t,p,s) gap(t,p,s) travel(146)(t,p) end)
+test(3,1,local_only,"",function(t,p,s) gap(t,p,s) t.terminal_enter({index=0}) end)
+test(3,19,local_only,"",function(t,p,s) gap(t,p,s) t.platform_switch() end)
+test(3,10,{disabled=true},"",function(t,p,s)
+    p.teleporting=true travel(63)(t,p) join(t,p,s) t.idle()
+end)
+test(3,16,local_only,"PATHS,PATHS",function(t,p,s)
+    for i=0,6 do t.terminal_enter({index=i}) end
+    join(t,p,s)
+    for i=0,6 do t.terminal_enter({index=i}) end
+end)
+test(3,9,local_only,"THING_WHAT_KICKS",function(t,p,s)
+    t.platform_activated({index=28,permutation=1})
+    t.platform_activated({index=33,permutation=1})
+    join(t,p,s) t.platform_activated({index=33,permutation=1})
+end)
+test(3,10,{restore=true,teleporting=true,inside=63},"",function(t) t.idle() end)
+test(3,10,{restore=true,teleporting=true,inside=63},"CYCLICAL",function(t,p)
+    t.idle() p.teleporting=false t.idle() p.teleporting=true t.idle()
+end)
 local total=0
 for g=1,3 do
     for _,id in ipairs(catalog[g].keys) do
